@@ -6,11 +6,11 @@ Use the [consumer install and upgrade guide](plugins/pstack/README.md) to instal
 
 The official source is [`cursor/plugins`, subdirectory `pstack`](https://github.com/cursor/plugins/tree/main/pstack), by Lauren Tan under the MIT license. This fork continues [negoro26's original OMP port](https://github.com/negoro26/pstack-omp). Attribution and licenses remain in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The 0.15.48 update targets official commit `9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc`. `omp-port/UPSTREAM` holds the authoritative full 40-character commit SHA for the generated tree. Branch history and a marketplace description are not substitutes for that pin.
+The 0.15.51 update targets official commit `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`. `omp-port/UPSTREAM` holds the authoritative full 40-character commit SHA for the generated tree. Branch history and a marketplace description are not substitutes for that pin.
 
 `omp-port/sync-upstream.sh` reads the version from the pinned canonical `pstack/plugin.json`, falling back to canonical `pstack/.cursor-plugin/plugin.json` for historical pins. It refreshes native OMP package metadata and the marketplace description, not a shipped copy of the canonical manifest. Generated skill, playbook, and principle counts live in the [marketplace catalog](.omp-plugin/marketplace.json).
 
-The update ports upstream 0.15.37 to 0.15.48: the new `/reframe` skill, `poteto-mode/worker.md`, one-pass `/architect`, `/how`, `/why`, and `/reflect`, the deleted Orchestrate playbook and `check-plan.mjs`, Opus-first upstream routing, and statechart on native Windows. The OMP patches point every brief at `skill://poteto-mode/worker.md`, keep root-only publication and merges in both autopilot playbooks and in `worker.md`, and drop the upstream model IDs, including the new `model:` line on `poteto-agent`. The [plugin README](plugins/pstack/README.md#new-in-the-01548-update) describes them.
+The update ports upstream 0.15.49 to 0.15.51: the new `/no-prose` skill, eval playbook controls, the `/reframe` recipe, and Lean 4 proofs in `/statechart`. The Poteto-mode pin no longer changes the system prompt. The OMP patches point every brief at `skill://poteto-mode/worker.md`, keep root-only publication and merges in both autopilot playbooks and in `worker.md`, and drop the upstream model IDs. The [plugin README](plugins/pstack/README.md#new-in-the-01551-update) describes them.
 
 ## Deterministic regeneration
 
@@ -49,10 +49,10 @@ The resolved target is printed to stderr as `target <full-sha>`. If `SYNC_TARGET
 
 Before syncing, preserve any uncommitted edits to generated skills and agents. A normal sync refuses changes that it would overwrite, except for owned paths.
 
-To build the official 0.15.48 target:
+To build the official 0.15.51 target:
 
 ```bash
-bash omp-port/sync-upstream.sh 9e278fe4d4ecd8bfe98b1b79bf4be662efb338cc
+bash omp-port/sync-upstream.sh aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb
 ```
 
 With no target argument, the script resolves the newest official commit that touched `pstack/`. An explicit target must be a full SHA in that path-filtered history. There is no `build` subcommand.
@@ -86,36 +86,37 @@ If the reproducibility check reports `SKIP`, it has not proved that the tree mat
 With OMP and Node.js on your path, run:
 
 ```bash
-node omp-port/smoke-plugin.mjs plugins/pstack "<catalog-model>"
+node omp-port/smoke-plugin.mjs plugins/pstack
 ```
 
-Replace `<catalog-model>` with a model selector from your local OMP catalog. The argument permits startup. The smoke does not call a provider or start assistant inference.
+The only model is a loopback server inside the script, so turns are real and no provider is called.
 
 The script launches the real OMP CLI in RPC mode with `--no-session`, the supplied plugin path, and the pin extension explicitly loaded. Only the `read` built-in tool is enabled, because OMP 19 rejects `--no-tools` together with `-e`. It sets `PI_CONFIG_DIR=.` in a temporary working directory, isolates `PI_CODING_AGENT_DIR`, `HOME`, and `USERPROFILE`, and removes `OMP_PROFILE` and common credential-bearing environment variables.
 
-It asserts discovery of seven skills (`reframe` and the six added in 0.15.32), recorded on/off custom entries and pin toggling within the running process, no assistant inference, and clean exit 0. This is not a disk-persistence or restart-restoration test.
+It asserts discovery of eight skills (`no-prose`, `reframe`, and the six added in 0.15.32) and recorded on/off entries. It then runs five turns around `/poteto-mode on` and `off`, and fails if any request changes the system prompt or an earlier message, or repeats the reminder. This is not a disk-persistence or restart-restoration test.
 
 The same command can target an installed plugin directory instead of `plugins/pstack`. It does not test marketplace registration, optional agent discovery, model access, or permission enforcement. Report only the checks actually run.
 
-### Local 0.15.48 verification
+### Local 0.15.51 verification
 
-These commands were exercised against the local candidate on macOS with OMP 19.2.1, Homebrew Bash 5.3, and Node.js 26:
+These commands were exercised with OMP 19.8.9 on macOS (Homebrew Bash 5.3, Node.js 26) and on native Windows (Git Bash, Node.js 24):
 
 ```bash
 bash omp-port/check-port.sh
-node omp-port/worktree-audit.test.mjs bash anthropic/claude-opus-5-5
-node omp-port/smoke-plugin.mjs plugins/pstack anthropic/claude-opus-5-5
+node omp-port/worktree-audit.test.mjs bash anthropic/claude-opus-5-6
+node omp-port/smoke-plugin.mjs plugins/pstack
+bun test plugins/pstack/extensions/potetomode/index.test.js
 ```
 
-From `plugins/pstack/skills/poteto-mode/scripts`, the exercised commands were `bun run test` and `bun run typecheck`.
+- `check-port.sh`: PASS on both, including reproducibility. macOS `rebuild` gives the same tree with the system `sed`.
+- Worktree-audit E2E: PASS on both. It needs `rg` on `PATH`; macOS `/bin/bash` 3.2 cannot parse the audit script.
+- Native RPC smoke: PASS on both. It fails on the 0.15.48 extension, which changed the system prompt.
+- Extension tests: 6 passed on both.
+- `bun run typecheck` and `bun run test` in `poteto-mode/scripts`: PASS on both, 54 tests.
+- `bun run test` in `statechart/scripts` on macOS: 403 passed, 88 skipped (they need a local TLC or Lean), 0 failed. On Windows many of these upstream tests fail, mostly because they expect shebang scripts, POSIX paths, and signals. One failure is a real upstream limit there: `--out` must name a new folder, because an existing empty one ends in `EPERM`.
+- Real runs of `/statechart`: TLA+ and Lean on macOS, Lean on Windows with `LEAN_SYSROOT`.
 
-- `check-port.sh`: PASS, including generated-artifact reproducibility and metadata parity. The playbook parity check reads the upstream comma-separated Playbooks index. Three Gemini slugs are reported as untiered; they occur only in text the port replaces.
-- Worktree-audit E2E: PASS. The fixture root is canonicalized with `realpath`, because macOS `tmpdir()` is a `/var` symlink to `/private/var` and Git reports the canonical path. The run needs `rg` on `PATH`; macOS `/bin/bash` 3.2 cannot parse the audit script.
-- Native RPC smoke: PASS for the seven skills it checks, recorded on/off custom entries, pin toggling, no inference, and clean exit 0.
-- Extension load: `(sleep 8) | timeout 20 omp --mode rpc --no-session --no-extensions -e plugins/pstack/extensions/potetomode/index.js 2>&1 | grep -i 'failed to load'` printed nothing.
-- `bun run typecheck`: PASS. `bun run test`: 54 passed, 0 failed.
-
-These are local verification results, not evidence of fork publication, a live installation, or mode-state restoration after restart. The earlier 0.15.36 record was a native Windows run.
+These are local verification results, not evidence of fork publication, a live installation, or mode-state restoration after restart.
 
 ### Repository automation
 
@@ -129,7 +130,7 @@ A PR opened by `github.token` does not trigger a separate pull-request workflow.
 
 Read `skill://pstack-omp` before dispatch. That adapter is the dispatch authority. It resolves role names against the live task schema and available agent roster. Optional `poteto-agent` and `comment-sicko` agents are used only when discovered. A fresh agent handles a new work item or fix round unless expensive local state makes reuse necessary.
 
-There is no per-task `model`, `readonly`, or `isolated` field and no `hub` tool. Imported prose is not evidence of a sandbox, a cloud worker, or checkout isolation. Use the adapter's supported dispatch form rather than copying literal fields from Cursor examples.
+Per-task `model`, `effort`, and `isolated` exist only when the operator's settings enable them. There is no `readonly` field and no `hub` tool. Imported prose is not evidence of a sandbox, a cloud worker, or checkout isolation. Use the adapter's supported dispatch form rather than copying literal fields from Cursor examples.
 
 Use `context` and `tasks[]` only when the live schema exposes them. Otherwise issue standalone flat calls with the required `task` and `solutionSpace` fields. Independent flat calls start before waiting. Do not enable batching to make an example fit. The main agent performs authorized pushes, PR mutations, and merges after the existing gates; children return local changes, evidence, and proposed remote actions.
 
@@ -163,7 +164,7 @@ GitHub, Origin, Graphite, browser, and desktop workflows depend on tools and acc
 
 OMP discovery uses `plugins/pstack/package.json` and `.omp-plugin/marketplace.json`. The artifact deliberately omits `plugins/pstack/plugin.json`; no `.cursor-plugin/plugin.json` is shipped or needed. Reading the canonical manifest for its version does not make that manifest part of the OMP package.
 
-On OMP 18.10, a root `plugin.json` selects the exclusive, strict Agent Plugins provider. Its six-field frontmatter schema rejects `disable-model-invocation` and pstack-specific fields, hiding most skills. The real RPC smoke failed with that marker and passed without it. The portable manifest is unsupported for this artifact; keep hidden/manual-invocation metadata rather than stripping it to fit that schema.
+A root `plugin.json` selects OMP's exclusive, strict Agent Plugins provider. Its six-field frontmatter schema rejects `disable-model-invocation` and pstack-specific fields, hiding most skills. The real RPC smoke fails with that marker and passes without it, on OMP 18.10 and 19.8.9. The portable manifest is unsupported for this artifact; keep hidden/manual-invocation metadata rather than stripping it to fit that schema.
 
 The native extension entry remains `omp.extensions` in `plugins/pstack/package.json`. The `potetomode` extension supplies `/poteto-mode` pin controls and a short pointer to the skill. It restores explicit saved on or off state before applying the `--poteto` default. The `--no-session` smoke checks recording and toggling in the running process, not disk persistence or restoration after restart.
 

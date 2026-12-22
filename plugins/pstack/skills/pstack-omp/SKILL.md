@@ -55,7 +55,7 @@ Use optional `name`, `agent`, `outputSchema`, `schemaMode`, or `tools` only when
 
 A read-only brief is not a sandbox. Prefer a listed restricted specialist and still state the write ban. An exposed `tools` field refers to documented eval-defined tools, not an arbitrary grant of built-in tools.
 
-Give concurrent writers disjoint paths or explicitly arranged worktrees. Without returned isolation evidence, assume they share the workspace. Branch switching in a shared checkout is not isolation. Honor the runtime's concurrency limit without overriding it.
+Give concurrent writers disjoint paths or explicitly arranged worktrees. When OMP names its own checkout command, such as `ovnfs`, use it wherever a skill asks for `git worktree`. Without returned isolation evidence, assume they share the workspace. Branch switching in a shared checkout is not isolation. Honor the runtime's concurrency limit without overriding it.
 
 ## Collect results and send messages
 

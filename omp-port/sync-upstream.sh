@@ -65,8 +65,8 @@ write_json() {
 	local tmp
 	tmp=$(mktemp "$path.XXXXXX")
 	jq --indent 2 "$@" "$path" >"$tmp"
-	chmod --reference="$path" "$tmp"
-	mv "$tmp" "$path"
+	cat "$tmp" >"$path"
+	rm "$tmp"
 }
 
 # Build at <sha>, install it, refresh the derived fields, and stage everything. The pin lands

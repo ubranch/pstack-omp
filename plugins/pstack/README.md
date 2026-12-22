@@ -7,7 +7,7 @@ omp plugin marketplace add ubranch/pstack-omp
 omp plugin install pstack@pstack-omp
 ```
 
-This is Lauren Tan's pstack methodology for OMP, updated to official pstack 0.15.48. It continues [negoro26's original port](https://github.com/negoro26/pstack-omp). Upstream workflows, scripts, and MIT attribution remain part of the port.
+This is Lauren Tan's pstack methodology for OMP, updated to official pstack 0.15.51. It continues [negoro26's original port](https://github.com/negoro26/pstack-omp). Upstream workflows, scripts, and MIT attribution remain part of the port.
 
 ## Start a task
 
@@ -49,13 +49,15 @@ Keep any local plugin edits before upgrading. Do not delete or replace `~/.omp/a
 
 Restart the OMP process after upgrading. A new chat inside an already-running process may still use the old plugin. Optional `poteto-agent` and `comment-sicko` agents are used only when the live task roster lists them. Agent discovery depends on the OMP version and installation route. The adapter can use another available worker when these agents are absent. Do not enable a broad discovery provider or change permissions just to make an optional agent appear.
 
-## New in the 0.15.48 update
+## New in the 0.15.51 update
 
-- `/skill:reframe` is new. It lists the problems a vague description could be, teaches the expert terms for the likely one with checked sources, and rewrites the description with them.
-- `poteto-mode/worker.md` holds the operator's rules for every started agent. In OMP, the root opens each brief with `Read skill://poteto-mode/worker.md before anything else.` Workers still return publication requests; the root pushes and opens PRs.
-- Skill texts are shorter. `/skill:architect`, `/skill:how`, `/skill:why`, and `/skill:reflect` work in one pass, and their reference prompts are gone. The Orchestrate playbook and the `check-plan.mjs` plan checker are gone upstream, and the Multi-phase plan playbook is a short checklist.
-- Upstream switched to Opus-first routing with a Gemini panel seat. The port does not copy those model IDs. Routing still comes from your `modelRoles` and `task.agentModelOverrides`.
-- `/skill:statechart` runs on native Windows and reads TLC output with `\r\n` line ends.
+- `/skill:no-prose` is new. It audits agent-facing files such as `AGENTS.md`, `.omp/rules/**`, and `.omp/skills/**`, turns enforceable rules into code and checks, and prunes the rest by blinded ablation.
+- `/skill:statechart` also draws Lean 4 proofs: the lemma graph, the proof tree, and each unproven gap. It needs Lean `v4.34.1`: mise installs it on macOS and Linux, and on Windows you set `LEAN_SYSROOT`. On Windows, give `--out` a folder that does not exist yet.
+- The Eval playbook freezes variants, checks, and the promote threshold before it runs, pairs each variant with a control, and grades with deterministic checks before a judge.
+- `/poteto-mode on` adds its reminder to the conversation once instead of changing the system prompt on every turn. The provider keeps its cache and earlier thinking.
+- `poteto-agent` and `comment-sicko` end with a normal report. OMP gives task agents no `yield` tool by default.
+
+The 0.15.48 update added `/skill:reframe` and `poteto-mode/worker.md`, shortened `/skill:architect`, `/skill:how`, `/skill:why`, and `/skill:reflect` to one pass, removed the Orchestrate playbook, and brought `/skill:statechart` to native Windows.
 
 The 0.15.36 update made the Orchestrate playbook agentic, added Autopilot-stack, shortened `/skill:interrogate`, and moved `/skill:statechart` to a compiler. The 0.15.32 update added `/skill:statechart`, `/skill:create-formal-verification-skill`, `/skill:maintain-formal-verification-skill`, `/skill:sharpen`, `/skill:in-your-own-words`, `/skill:ketchup-video`, and the worktree-audit `hold-unpushed` bucket. The 0.15.19 update added `/skill:ketchup`, `/skill:correct`, `/skill:poteto-help`, `/skill:benchmark-checklist`, and `/skill:principle-explain-the-number`.
 
@@ -71,7 +73,7 @@ The port adapts mechanics instead of promising every Cursor feature on OMP. It h
 | [`omp-mechanics`](skills/omp-mechanics/SKILL.md) | Platform amendments, session privacy, approvals, unavailable capabilities, and operator style precedence. |
 | [`setup-pstack`](skills/setup-pstack/SKILL.md) | Inspect selected routing keys and make only explicitly requested, consented changes. |
 
-Read `skill://pstack-omp` before dispatch. There is no per-task `model`, `readonly`, or `isolated` field, and no `hub` tool. A role or permission instruction in a brief is not a sandbox guarantee. Model routing belongs in the operator's configuration, not a Cursor model rule or a copied tool argument.
+Read `skill://pstack-omp` before dispatch. Per-task `model`, `effort`, and `isolated` exist only when your settings enable them; there is no `readonly` field and no `hub` tool. A role or permission instruction in a brief is not a sandbox guarantee. Model routing belongs in the operator's configuration, not a Cursor model rule or a copied tool argument.
 
 Named processes use `bash` and returned `proc://` IDs. Agent messages use `write agent://<id>`, and transcripts use `history://`. These APIs do not provide an out-of-session scheduler. Do not promise a cloud worker, isolated checkout, cross-session wake, or automatic deployment when the live environment cannot provide it.
 

@@ -58,6 +58,7 @@ s#`agent-transcripts/` directory#session transcript directory#g
 s#`~/\.cursor/projects/\*/`#unrelated workspace session buckets#g
 s#~/\.cursor/skills/#~/.omp/agent/skills/#g
 s#\.cursor/skills/#.omp/skills/#g
+s#`\.cursor/rules/#`.omp/rules/#g
 s#`~/\.cursor/plugins/`#the plugin path reported by the live skill loader#g
 s#misses one that lives at `\.cursor/worktrees/myrepo/x`#misses one that lives at a tool-managed path like `.worktrees/myrepo/x`#g
 s#The pinned and active chats are the real artifact \(principle-prove-it-works\)\. Get that set from the user or sidebar and cross-check every candidate\. The lever has marked `safe` a worktree the user had pinned, so the pinned set wins\.#Active sessions are the real artifact (principle-prove-it-works). Cross-check the returned agent handles, this workspace's session metadata, and the user's known active chats before removing a worktree. A script's `safe` label does not override a live owner's claim.#
