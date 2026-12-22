@@ -113,7 +113,7 @@ bun test plugins/pstack/extensions/potetomode/index.test.js
 - Native RPC smoke: PASS on both. It fails on the 0.15.48 extension, which changed the system prompt.
 - Extension tests: 6 passed on both.
 - `bun run typecheck` and `bun run test` in `poteto-mode/scripts`: PASS on both, 54 tests.
-- `bun run test` in `statechart/scripts` on macOS: 403 passed, 88 skipped (they need a local TLC or Lean), 0 failed. On Windows many of these upstream tests fail, mostly because they expect shebang scripts, POSIX paths, and signals. One failure is a real upstream limit there: `--out` must name a new folder, because an existing empty one ends in `EPERM`.
+- `bun run test` in `statechart/scripts` on macOS: 403 passed, 88 skipped (they need a local TLC or Lean), 0 failed. On Windows many of these upstream tests fail, mostly because they expect shebang scripts, POSIX paths, and signals. `zzzzz-statechart-windows-empty-out.patch` fixes the one real bug among them: `--out` failed with `EPERM` on an existing empty folder.
 - Real runs of `/statechart`: TLA+ and Lean on macOS, Lean on Windows with `LEAN_SYSROOT`.
 
 These are local verification results, not evidence of fork publication, a live installation, or mode-state restoration after restart.
