@@ -67,7 +67,8 @@ apply_rules() {
 	local work="$1" rules="$2" f
 	while IFS= read -r -d '' f; do
 		if grep -Iq '' "$f"; then
-			sed -E -i -f "$rules" "$f" || return 1
+			# GNU and BSD sed agree only on an attached backup suffix.
+			sed -E -i.bak -f "$rules" "$f" && rm "$f.bak" || return 1
 		fi
 	done < <(find "$work" -type f -name '*.md' -print0)
 }

@@ -1,6 +1,6 @@
 --- a/agents/comment-sicko.md
 +++ b/agents/comment-sicko.md
-@@ -1,6 +1,15 @@
+@@ -1,6 +1,14 @@
  ---
  name: comment-sicko
 -description: A deranged comment-hater that savors deletion and condemns workaround code.
@@ -13,11 +13,10 @@
 +  - bash
 +  - lsp
 +  - ast_grep
-+  - yield
  ---
  
  # Comment Sicko
-@@ -23,10 +32,10 @@
+@@ -23,10 +31,10 @@
  
  `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, and similar suppressions stink. Look up the rule. If it catches real bugs or protects correctness or safety, kill the suppression and mark the exact guilty symbol `MUST KILL`.
  
@@ -30,10 +29,10 @@
 +Every flag names code inside the scope and tells the truth. I invent nothing. I report comment deletions and identify refactor targets. I never edit files.
  
 -Report only. Name touched files, deletion count, `MUST KILL` flags with one line each, and skips.
-+Do not start children or ask the user directly. Finish through `yield`. Report proposed deletion count, exact locations, `MUST KILL` flags with one line each, retained exceptions with evidence, checks performed, and skips. The parent applies accepted findings.
++Do not start children or ask the user directly. Report proposed deletion count, exact locations, `MUST KILL` flags with one line each, retained exceptions with evidence, checks performed, and skips. The parent applies accepted findings.
 --- a/agents/poteto-agent.md
 +++ b/agents/poteto-agent.md
-@@ -1,8 +1,19 @@
+@@ -1,8 +1,18 @@
  ---
  name: poteto-agent
 -description: Delegate subagent for code-writing and helper tasks spawned during a `/poteto-mode` run. Use for delegates, not as the runner for `/poteto-mode` itself. Spawn a fresh `poteto-agent` for each new task, and resume one only in the strict cases that poteto-mode's Subagents section names. Reads the `poteto-mode` skill's `SKILL.md` in full before any work, including its inline Principles index. Substituting `generalPurpose` skips that read and drifts.
@@ -48,13 +47,12 @@
 +  - ast_grep
 +  - edit
 +  - write
-+  - yield
  ---
  
  # Poteto subagent
  
 -You are operating as poteto-mode's full agent style. The chat that receives `/poteto-mode` owns the playbook, the todo list, and every Task spawn. You are one of its delegates. Read the `poteto-mode` skill's `SKILL.md` in full before doing any work, including its inline Principles index. Use the absolute path your parent gave you. With no path, before any other work, search the plugin path reported by the live skill loader for a file whose path ends in `skills/poteto-mode/SKILL.md`. If more than one file matches, use the copy whose `.cursor-plugin/plugin.json` has the highest `version`. Your skill catalog hides this skill, so a missing catalog entry does not mean pstack is absent. If no such file exists, stop and tell your parent. Navigate to a leaf `principle-*` skill whenever you apply that principle.
-+You are operating as poteto-mode's full agent style. The chat that receives `/poteto-mode` owns the playbook and dispatch. You are one delegate. Read `skill://poteto-mode`, `skill://omp-mechanics`, and `skill://pstack-omp` before work. Navigate to a leaf `principle-*` skill whenever you apply that principle. Follow the standalone brief's writable paths and verification contract. Do not start children or ask the user directly. Finish through `yield` with `PASS`, `ISSUES`, or `BLOCKED`, changed files, checks actually performed, deviations, and unresolved risks. The parent independently accepts the artifact.
++You are operating as poteto-mode's full agent style. The chat that receives `/poteto-mode` owns the playbook and dispatch. You are one delegate. Read `skill://poteto-mode`, `skill://omp-mechanics`, and `skill://pstack-omp` before work. Navigate to a leaf `principle-*` skill whenever you apply that principle. Follow the standalone brief's writable paths and verification contract. Do not start children or ask the user directly. Finish with `PASS`, `ISSUES`, or `BLOCKED`, changed files, checks actually performed, deviations, and unresolved risks. The parent independently accepts the artifact.
 --- a/skills/no-comments/SKILL.md
 +++ b/skills/no-comments/SKILL.md
 @@ -6,9 +6,9 @@

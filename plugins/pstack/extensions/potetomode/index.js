@@ -9,11 +9,12 @@
 // Pattern copied from the working reference ~/.omp/agent/extensions/ponytail/index.js:
 //   pi.appendEntry(...)                persist across turns without spending context
 //   session_start + getBranch()        restore the pin when a session resumes
-//   before_agent_start -> systemPrompt inject the reminder every run
+//   before_agent_start -> message      append the reminder once per context
 //   pi.registerCommand(...)            /poteto-mode as a slash command
 //   c.ui.setStatus(...)                live status bar pill/indicator
 
 const ENTRY = "poteto-mode";
+const MESSAGE = "poteto-mode-reminder";
 
 // Mirrors the `reminder:` field in pstack's skills/poteto-mode/SKILL.md frontmatter.
 const REMINDER =
@@ -127,10 +128,12 @@ export default function potetomode(pi) {
     syncStatus(ctx);
   });
 
-  pi.on("before_agent_start", async (event) => {
-    if (!pinned) return;
-    // systemPrompt is an ordered block list; interpolating it comma-joins the
-    // blocks and collapses the provider's cache segmentation.
-    return { systemPrompt: [...event.systemPrompt, REMINDER] };
+  pi.on("before_agent_start", async (_event, ctx) => {
+    // OMP skips this hook when an agent message wakes a session, so a systemPrompt override comes and goes
+    // and the provider drops earlier thinking. Append the reminder instead, again only when compaction removed it.
+    const shown = ctx.sessionManager.buildSessionContext().messages.findLast((m) => m.customType === MESSAGE);
+    if (pinned === (shown?.details?.pinned ?? false)) return;
+    const content = pinned ? REMINDER : "poteto-mode is UNPINNED. Stop applying the earlier poteto-mode reminder.";
+    return { message: { customType: MESSAGE, content, display: false, details: { pinned } } };
   });
 }

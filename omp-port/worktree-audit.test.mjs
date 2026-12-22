@@ -103,6 +103,8 @@ function snapshot(directory) {
 	const entries = [];
 	const visit = (parent) => {
 		for (const entry of readdirSync(parent, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+			// The daemon of the last fixture OMP outlives it for a few seconds and still writes these two.
+			if (["logs", "run"].includes(entry.name)) continue;
 			const file = join(parent, entry.name);
 			entries.push([relative(directory, file), entry.isDirectory() ? "directory" :
 				entry.isSymbolicLink() ? readlinkSync(file) : createHash("sha256").update(readFileSync(file)).digest("hex")]);
@@ -510,5 +512,5 @@ try {
 	rmSync(unreadableDirectory, { recursive: true });
 	console.log("worktree-audit entrypoint: PASS");
 } finally {
-	rmSync(root, { recursive: true, force: true });
+	rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
